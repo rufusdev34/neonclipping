@@ -40,8 +40,17 @@ def patch_pyav():
     av.open = open_
     return True
 
+def _has_ass(path):
+    try:
+        import subprocess
+        r = subprocess.run([path, '-filters'], capture_output=True, text=True, timeout=3)
+        return ' ass ' in r.stdout or 'ass ' in r.stdout
+    except Exception:
+        return False
+
 def ffmpeg_ready():
-    return bool(shutil.which('ffmpeg') and shutil.which('ffprobe'))
+    p = shutil.which('ffmpeg')
+    return bool(p and shutil.which('ffprobe') and _has_ass(p))
 
 def ensure_ffmpeg():
     """True when ffmpeg and ffprobe can be run. Tries a portable copy when they are missing."""
